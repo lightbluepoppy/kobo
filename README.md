@@ -11,11 +11,13 @@
 | 種類 | 例 | 呼び方 |
 |---|---|---|
 | 内蔵 | kurashi | `server/utils/kurashi.ts` のコマンドを直接実行 |
-| 外部 CLI | wardrobe, seimei | 別プロジェクトの `bun src/cli/...` を spawn（シェル無し・配列引数） |
+| 外部 CLI | wardrobe, seimei, tasks | 別プロジェクトの `bun src/cli/...` を spawn（シェル無し・配列引数） |
 
 追加は `server/utils/tools.ts` の `tools` 配列に1件足すだけ。ホームとコンソールの候補は自動で追従する。
 
 ## コマンド
+
+`tasks` だけは `localOnly`（サンプル公開時・デモDBでは一覧から消える）。`private/` のノートは既定で出さず、`--all` で含める。
 
 ```bash
 kobo                       # ツール一覧

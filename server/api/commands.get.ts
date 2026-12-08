@@ -1,4 +1,4 @@
-import { displayUsage, tools } from '../utils/tools'
+import { displayUsage, visibleTools } from '../utils/tools'
 import { getDb } from '../utils/db'
 
 /** コンソール画面の候補づくりに使う一覧。 */
@@ -8,7 +8,7 @@ export default defineEventHandler(() => {
     .map(r => r.m)
 
   return {
-    tools: tools.map(t => ({
+    tools: visibleTools().map(t => ({
       id: t.id,
       title: t.title,
       subtitle: t.subtitle,

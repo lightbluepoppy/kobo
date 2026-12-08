@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-line: #e7e0d6;
+  --color-ink: #1c1917;
+  --color-muted: #7a7168;
+  --color-faint: #a89f94;
+  --color-vermilion: #b4472e;
+  --color-moss: #2f6b4f;
+
+  --font-sans: "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  --font-numeric: "SF Pro Rounded", "Hiragino Sans", system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}

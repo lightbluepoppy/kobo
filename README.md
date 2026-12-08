@@ -26,6 +26,20 @@ kobo seimei 佐藤 太郎      # 姓名判断
 
 同じものをブラウザの `/console` からも実行できる（`/api/exec`）。
 
+## サンプルデータ（見せる用）
+
+実データには触らず、別ファイルに架空の明細を作る。
+
+```bash
+bun scripts/gen-demo-data.ts      # 2022-01〜今年末（約3,500件）→ ~/.kurashi/demo.db
+bun run build
+KURASHI_DB=$HOME/.kurashi/demo.db NITRO_HOST=<tailscale-ip> PORT=3011 node .output/server/index.mjs
+```
+
+- 乱数はシード固定なので、同じ引数なら同じ結果（`--from --to --seed --out` で変更可）
+- 今日より先の日付は作らない（進行中の月が未来の明細で埋まらない）
+- `KURASHI_DB` が既定以外なら、画面上部に「サンプルデータ（架空の明細）」の帯が出る
+
 ## 開発
 
 ```bash

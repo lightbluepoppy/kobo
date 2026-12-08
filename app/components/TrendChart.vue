@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import * as d3 from 'd3'
+// 本番ビルドで tree-shake されると selection.transition() が消えるため、明示的に読み込む
+import 'd3-transition'
 
 type Point = { month: string; label: string; amount: number }
 
@@ -21,6 +23,21 @@ const pad = { top: 26, right: 10, bottom: 26, left: 10 }
 
 const maxIdx = computed(() => Math.max(0, props.series.length - props.visible))
 const canSlide = computed(() => maxIdx.value > 0)
+
+/** 年をまたぐデータのとき、年ごとに飛べるようにする */
+const years = computed(() => {
+  const ys: { year: string; index: number }[] = []
+  props.series.forEach((p, i) => {
+    const y = p.month.slice(0, 4)
+    if (!ys.some(x => x.year === y)) ys.push({ year: y, index: i })
+  })
+  return ys
+})
+const currentYear = computed(() => props.series[idx.value]?.month.slice(0, 4) ?? '')
+function jumpToYear(index: number) {
+  idx.value = Math.min(Math.max(index, 0), maxIdx.value)
+  slide()
+}
 
 const fmt = (m: string) => `${m.slice(0, 4)}年${Number(m.slice(5, 7))}月`
 const rangeLabel = computed(() => {
@@ -195,6 +212,16 @@ onBeforeUnmount(() => ro?.disconnect())
         <span>横にスワイプ</span>
         <button type="button" class="px-2 text-[14px] leading-none text-muted disabled:opacity-25" :disabled="idx >= maxIdx" aria-label="新しい月へ" @click="stepMonth(1)">›</button>
       </span>
+    </div>
+    <div v-if="years.length > 2" class="mb-1 flex items-center gap-3 px-1 font-mono text-[10.5px]">
+      <button
+        v-for="y in years"
+        :key="y.year"
+        type="button"
+        class="transition"
+        :class="y.year === currentYear ? 'text-ink' : 'text-faint'"
+        @click="jumpToYear(y.index)"
+      >{{ y.year }}</button>
     </div>
     <div
       ref="el"

@@ -11,10 +11,17 @@ const tabs = computed(() => [
   { key: '/console', label: '端末' },
 ])
 const active = computed(() => route.path)
+
+// サンプルDBで動いているときは必ず分かるように出す
+const { data: meta } = await useFetch<{ demo: boolean }>('/api/meta', { key: 'meta' })
 </script>
 
 <template>
   <div class="mx-auto flex min-h-dvh max-w-md flex-col bg-paper">
+    <div
+      v-if="meta?.demo"
+      class="sticky top-0 z-20 bg-brass/90 px-4 py-1.5 text-center font-mono text-[10.5px] tracking-wide text-ink"
+    >サンプルデータ（架空の明細）</div>
     <NuxtRouteAnnouncer />
     <main class="flex-1">
       <NuxtPage />

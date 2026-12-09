@@ -13,8 +13,14 @@ const busy = ref(false)
 const result = ref<Result | null>(null)
 const error = ref('')
 
+const demo = useRuntimeConfig().public.demo
+
 async function upload(file: File) {
   fileName.value = file.name
+  if (demo) {
+    error.value = '静的デモでは取り込めません（取り込みはサーバー側で処理します）。ローカルで動かすと使えます。'
+    return
+  }
   busy.value = true
   error.value = ''
   result.value = null

@@ -6,9 +6,20 @@ const { data: meta } = await useApiFetch<{ tools: ToolMeta[]; months: string[] }
 const tools = computed(() => meta.value?.tools ?? [])
 const months = computed(() => meta.value?.months ?? [])
 
-const lines = ref<Line[]>([
-  { kind: 'out', text: 'kobo — 作った道具を1つの端末から動かす\nhelp で一覧。tool 名だけ打つと、そのコマンドが出ます。' },
-])
+const demo = useRuntimeConfig().public.demo
+
+const lines = ref<Line[]>(
+  demo
+    ? [
+        { kind: 'out', text: 'kobo — 作った道具を1つの端末から動かす\nhelp で一覧。tool 名だけ打つと、そのコマンドが出ます。' },
+        { kind: 'out', text: 'この画面はブラウザからサーバーのコマンドを実行します。静的デモでは動かないため、下にローカル実行時の例を出しています。' },
+        { kind: 'in', text: 'kurashi summary 11' },
+        { kind: 'out', text: '2026-11（11/1–11/28 / 51件）\n  収入  ¥278,720\n  支出  ¥180,083\n  収支  +¥98,637' },
+      ]
+    : [
+        { kind: 'out', text: 'kobo — 作った道具を1つの端末から動かす\nhelp で一覧。tool 名だけ打つと、そのコマンドが出ます。' },
+      ],
+)
 const input = ref('')
 const busy = ref(false)
 const history = useLocalStorage<string[]>('kobo:history', [])
@@ -65,6 +76,14 @@ async function submit(line = input.value) {
   if (!text || busy.value) return
   lines.value.push({ kind: 'in', text })
   input.value = ''
+  if (demo) {
+    lines.value.push({
+      kind: 'err',
+      text: '静的デモでは実行できません（コマンドはサーバー側で処理します）。ローカルで `bun run dev` すると、この画面から実際に動かせます。',
+    })
+    await scrollDown()
+    return
+  }
   busy.value = true
   await scrollDown()
   try {

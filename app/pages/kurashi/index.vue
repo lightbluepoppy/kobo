@@ -12,7 +12,7 @@ type Summary = {
 }
 
 const month = ref<string>()
-const { data, refresh } = await useFetch<Summary>('/api/summary', {
+const { data, refresh } = await useApiFetch<Summary>('/api/summary', {
   query: { month },
   watch: [month],
 })

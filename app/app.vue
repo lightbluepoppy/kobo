@@ -13,7 +13,7 @@ const tabs = computed(() => [
 const active = computed(() => route.path)
 
 // サンプルDBで動いているときは必ず分かるように出す
-const { data: meta } = await useFetch<{ demo: boolean }>('/api/meta', { key: 'meta' })
+const { data: meta } = await useApiFetch<{ demo: boolean }>('/api/meta', { watch: [] })
 </script>
 
 <template>

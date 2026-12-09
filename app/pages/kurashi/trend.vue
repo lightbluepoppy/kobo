@@ -1,8 +1,8 @@
 <script setup lang="ts">
 type MonthPoint = { month: string; label: string; amount: number }
 
-const { data } = await useFetch<MonthPoint[]>('/api/trend')
-const { data: summary } = await useFetch<{ month: string; last: string | null; count: number }>('/api/summary')
+const { data } = await useApiFetch<MonthPoint[]>('/api/trend')
+const { data: summary } = await useApiFetch<{ month: string; last: string | null; count: number }>('/api/summary')
 
 const series = computed(() => data.value ?? [])
 const total = computed(() => series.value.reduce((s, d) => s + d.amount, 0))

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 type ToolMeta = { id: string; title: string; subtitle: string; href: string | null; commands: { name: string; usage: string; summary: string }[] }
-const { data } = await useFetch<{ tools: ToolMeta[] }>('/api/commands')
+const { data } = await useApiFetch<{ tools: ToolMeta[] }>('/api/commands')
 const tools = computed(() => data.value?.tools ?? [])
 </script>
 

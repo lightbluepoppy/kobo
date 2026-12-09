@@ -2,7 +2,7 @@
 type Line = { kind: 'in' | 'out' | 'err'; text: string }
 type ToolMeta = { id: string; title: string; subtitle: string; href: string | null; commands: { name: string; usage: string; summary: string }[] }
 
-const { data: meta } = await useFetch<{ tools: ToolMeta[]; months: string[] }>('/api/commands')
+const { data: meta } = await useApiFetch<{ tools: ToolMeta[]; months: string[] }>('/api/commands')
 const tools = computed(() => meta.value?.tools ?? [])
 const months = computed(() => meta.value?.months ?? [])
 

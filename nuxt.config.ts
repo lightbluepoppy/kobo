@@ -1,6 +1,8 @@
 import tailwindcss from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
+  // GitHub Pages 用の静的デモでは true（public/demo/*.json を読む）
+  runtimeConfig: { public: { demo: process.env.NUXT_PUBLIC_DEMO === '1' } },
   compatibilityDate: '2026-12-07',
   devtools: { enabled: false },
   css: ['~/assets/css/main.css'],

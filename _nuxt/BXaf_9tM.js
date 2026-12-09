@@ -1,0 +1,2 @@
+//# allFunctionsCalledOnLoad
+function e(e,t={}){let n=Math.abs(Math.round(e)),r=`¥${new Intl.NumberFormat(`ja-JP`).format(n)}`;return!t.signed||n===0?r:`${e<0?`−`:`+`}${r}`}function t(e){if(Math.abs(e)>=1e4){let t=e/1e4;return`${Number.isInteger(t)?t:t.toFixed(1)}万`}return new Intl.NumberFormat(`ja-JP`).format(Math.round(e))}function n(e){let t=e.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);return t?`${Number(t[2])}/${Number(t[3])}`:e}export{e as n,n as r,t};

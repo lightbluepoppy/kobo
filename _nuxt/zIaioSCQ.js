@@ -1,0 +1,1 @@
+var e={pwaInDevEnvironment:!1,webManifest:{href:`/kobo/manifest.webmanifest`,useCredentials:!1,linkTag:`<link rel="manifest" href="/kobo/manifest.webmanifest">`}};export{e as t};

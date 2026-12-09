@@ -1,0 +1,97 @@
+{
+ "tools": [
+  {
+   "id": "kurashi",
+   "title": "暮らしのお金",
+   "subtitle": "明細を1年ぶん取り込み、月ごとの収支と推移を見る",
+   "href": "/kurashi",
+   "commands": [
+    {
+     "name": "summary",
+     "usage": "kurashi summary [月]",
+     "summary": "その月の収入・支出・収支"
+    },
+    {
+     "name": "top",
+     "usage": "kurashi top [件数] [月]",
+     "summary": "支出の多いカテゴリ"
+    },
+    {
+     "name": "trend",
+     "usage": "kurashi trend [本数]",
+     "summary": "月ごとの支出（棒グラフ）"
+    },
+    {
+     "name": "list",
+     "usage": "kurashi list [月]",
+     "summary": "その月の明細（新しい順）"
+    },
+    {
+     "name": "search",
+     "usage": "kurashi search <語>",
+     "summary": "内容に語を含む明細を探す"
+    }
+   ]
+  },
+  {
+   "id": "wardrobe",
+   "title": "衣装の設計",
+   "subtitle": "手持ちの服の色と形から、天気に合うコーデを組む",
+   "href": null,
+   "commands": [
+    {
+     "name": "day",
+     "usage": "wardrobe day [--today]",
+     "summary": "今日の天気でコーデを組む"
+    },
+    {
+     "name": "suggest",
+     "usage": "wardrobe suggest [--temp 18]",
+     "summary": "気温を指定して組み合わせる"
+    },
+    {
+     "name": "items",
+     "usage": "wardrobe items",
+     "summary": "手持ちの服の一覧"
+    },
+    {
+     "name": "coverage",
+     "usage": "wardrobe coverage",
+     "summary": "季節・色の偏りを見る"
+    },
+    {
+     "name": "gaps",
+     "usage": "wardrobe gaps",
+     "summary": "足りない服を指摘する"
+    }
+   ]
+  },
+  {
+   "id": "seimei",
+   "title": "姓名判断",
+   "subtitle": "画数と五行から、名前の運気を読む",
+   "href": null,
+   "commands": [
+    {
+     "name": "judge",
+     "usage": "seimei <姓> <名>",
+     "summary": "名前を診断する（例: seimei 佐藤 太郎）"
+    }
+   ]
+  }
+ ],
+ "months": [
+  "2026-12",
+  "2026-11",
+  "2026-10",
+  "2026-09",
+  "2026-08",
+  "2026-07",
+  "2026-06",
+  "2026-05",
+  "2026-04",
+  "2026-03",
+  "2026-02",
+  "2026-01"
+ ]
+}

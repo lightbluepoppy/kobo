@@ -1,0 +1,1 @@
+import{P as e,n as t,y as n}from"#entry";import{t as r}from"./zIaioSCQ.js";var i=n({setup(){if(r){let n=e({link:[]});t(n);let{webManifest:i}=r;if(i){let{href:e,useCredentials:t}=i;t?n.value.link.push({rel:`manifest`,href:e,crossorigin:`use-credentials`}):n.value.link.push({rel:`manifest`,href:e})}}return()=>null}});export{i as default};

@@ -63,6 +63,28 @@ try {
   for (const month of latest.months ?? []) {
     save(`summary/${month}.json`, await getJson(`/api/summary?month=${month}`))
   }
+
+  // 端末画面（console）のデモ用: 実際にコマンドを実行して、その出力をそのまま保存する
+  const lines = [
+    'help',
+    'kurashi summary',
+    ...(latest.months ?? []).slice(0, 3).map(m => `kurashi summary ${m}`),
+    'kurashi top 5',
+    `kurashi top 5 ${latest.months?.[0] ?? ''}`.trim(),
+    'kurashi trend 12',
+    `kurashi list ${latest.months?.[0] ?? ''}`.trim(),
+  ]
+  const exec: Record<string, string> = {}
+  for (const line of lines) {
+    const res = await fetch(`${base}/api/exec`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ line }),
+    })
+    const body = (await res.json()) as { ok: boolean; output: string }
+    exec[line] = body.output ?? ''
+  }
+  save('exec.json', exec)
   console.log(`done: db=${DEMO_DB} months=${latest.months?.length ?? 0}`)
 } finally {
   server.kill()

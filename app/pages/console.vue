@@ -7,14 +7,13 @@ const tools = computed(() => meta.value?.tools ?? [])
 const months = computed(() => meta.value?.months ?? [])
 
 const demo = useRuntimeConfig().public.demo
+const demoExec = ref<Record<string, string> | null>(null)
 
 const lines = ref<Line[]>(
   demo
     ? [
         { kind: 'out', text: 'kobo — 作った道具を1つの端末から動かす\nhelp で一覧。tool 名だけ打つと、そのコマンドが出ます。' },
-        { kind: 'out', text: 'この画面はブラウザからサーバーのコマンドを実行します。静的デモでは動かないため、下にローカル実行時の例を出しています。' },
-        { kind: 'in', text: 'kurashi summary 11' },
-        { kind: 'out', text: '2026-11（11/1–11/28 / 51件）\n  収入  ¥278,720\n  支出  ¥180,083\n  収支  +¥98,637' },
+        { kind: 'out', text: '静的デモのため、実行できるコマンドは一部だけです（実際にローカルで実行した結果を保存して返しています）。\n`help` と `kurashi summary` / `kurashi top 5` / `kurashi trend 12` / `kurashi list` を試せます。' },
       ]
     : [
         { kind: 'out', text: 'kobo — 作った道具を1つの端末から動かす\nhelp で一覧。tool 名だけ打つと、そのコマンドが出ます。' },
@@ -77,10 +76,24 @@ async function submit(line = input.value) {
   lines.value.push({ kind: 'in', text })
   input.value = ''
   if (demo) {
-    lines.value.push({
-      kind: 'err',
-      text: '静的デモでは実行できません（コマンドはサーバー側で処理します）。ローカルで `bun run dev` すると、この画面から実際に動かせます。',
-    })
+    try {
+      if (!demoExec.value) {
+        const base = useRuntimeConfig().app.baseURL || '/'
+        demoExec.value = await $fetch<Record<string, string>>(`${base}demo/exec.json`)
+      }
+      const out = demoExec.value[text]
+      lines.value.push(
+        out
+          ? { kind: 'out', text: out }
+          : {
+              kind: 'err',
+              text: 'このコマンドはデモでは動きません。`help`、`kurashi summary`、`kurashi top 5`、`kurashi trend 12`、`kurashi list` を試してください。全機能はローカル（bun run dev）で動きます。',
+            },
+      )
+      history.value = [text, ...history.value.filter(h => h !== text)].slice(0, 20)
+    } catch {
+      lines.value.push({ kind: 'err', text: 'デモ用のデータを読み込めませんでした' })
+    }
     await scrollDown()
     return
   }

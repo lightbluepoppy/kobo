@@ -82,8 +82,9 @@ NUXT_PUBLIC_DEMO=1 NUXT_APP_BASE_URL=/kobo/ bun run generate
 # .output/public を公開する
 ```
 
-- 差し替えは `app/composables/useApiFetch.ts` の1ファイルだけ。画面のコードは分岐していません
+- 画面の取得先の差し替えは `app/composables/useApiFetch.ts` の1ファイルだけ（画面のコードは分岐していません）
 - `NUXT_PUBLIC_DEMO=1` のときだけ `public/demo/*.json` を読みます
+- 端末画面は、明細JSON（`public/demo/data.json`）をブラウザで計算するので、**任意の月・検索もデモで動きます**
 
 ## 開発
 
@@ -97,7 +98,7 @@ CI は `.github/workflows/ci.yml`（bun → lint → typecheck → test → buil
 
 ## 制約
 
-- **端末（console）画面はデモでは動きません**。コマンド実行はサーバー側の処理なので、ローカルで動かしたときだけ使えます
+- **端末（console）画面は、kurashi のコマンドだけデモで動きます**。コマンドの実装（`app/utils/kurashi-core.ts`）はサーバーと共通で、デモでは書き出した明細JSONをブラウザ側で計算しています。外部CLIを呼ぶツール（wardrobe / seimei）はローカルでのみ動きます
 - デモの明細は乱数で生成した架空のデータです
 
 ## ライセンス

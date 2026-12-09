@@ -10,6 +10,7 @@
  *   bun scripts/export-demo-json.ts
  */
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
+import Database from 'better-sqlite3'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
 
@@ -57,6 +58,14 @@ try {
 
   save('meta.json', await getJson('/api/meta'))
 
+  // 端末画面をブラウザ側で実行するための明細（全行）
+  const db = new Database(DEMO_DB, { readonly: true })
+  const tx = db
+    .prepare(`select date, title, amount, category, memo, transfer from tx order by date`)
+    .all()
+  db.close()
+  save('data.json', { tx })
+
   const latest = (await getJson('/api/summary')) as { month: string; months: string[] }
   save('summary/index.json', latest)
 
@@ -64,27 +73,7 @@ try {
     save(`summary/${month}.json`, await getJson(`/api/summary?month=${month}`))
   }
 
-  // 端末画面（console）のデモ用: 実際にコマンドを実行して、その出力をそのまま保存する
-  const lines = [
-    'help',
-    'kurashi summary',
-    ...(latest.months ?? []).slice(0, 3).map(m => `kurashi summary ${m}`),
-    'kurashi top 5',
-    `kurashi top 5 ${latest.months?.[0] ?? ''}`.trim(),
-    'kurashi trend 12',
-    `kurashi list ${latest.months?.[0] ?? ''}`.trim(),
-  ]
-  const exec: Record<string, string> = {}
-  for (const line of lines) {
-    const res = await fetch(`${base}/api/exec`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ line }),
-    })
-    const body = (await res.json()) as { ok: boolean; output: string }
-    exec[line] = body.output ?? ''
-  }
-  save('exec.json', exec)
+
   console.log(`done: db=${DEMO_DB} months=${latest.months?.length ?? 0}`)
 } finally {
   server.kill()

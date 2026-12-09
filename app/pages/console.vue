@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { commandsFor, type Tx } from '~/utils/kurashi-core'
+
 type Line = { kind: 'in' | 'out' | 'err'; text: string }
 type ToolMeta = { id: string; title: string; subtitle: string; href: string | null; commands: { name: string; usage: string; summary: string }[] }
 
@@ -7,13 +9,48 @@ const tools = computed(() => meta.value?.tools ?? [])
 const months = computed(() => meta.value?.months ?? [])
 
 const demo = useRuntimeConfig().public.demo
-const demoExec = ref<Record<string, string> | null>(null)
+const demoCommands = ref<ReturnType<typeof commandsFor> | null>(null)
+
+/** 静的デモでも同じ実装（app/utils/kurashi-core.ts）で計算する */
+async function runDemo(text: string): Promise<string> {
+  const base = useRuntimeConfig().app.baseURL || '/'
+  if (!demoCommands.value) {
+    const data = await $fetch<{ tx: Tx[] }>(`${base}demo/data.json`)
+    demoCommands.value = commandsFor(() => data.tx)
+  }
+  const tokens = text.split(/\s+/).filter(Boolean)
+  const tool = tokens[0] ?? ''
+  const cmds = demoCommands.value
+
+  if (tool === 'kurashi') {
+    const name = tokens[1] ?? 'help'
+    const cmd = cmds.find(c => c.name === name)
+    if (!cmd) return `kurashi: 「${name}」というコマンドはありません。\n\n${cmds.find(c => c.name === 'help')?.run([]) ?? ''}`
+    return cmd.run(tokens.slice(2))
+  }
+  if (tool === 'help' || tool === 'kobo') {
+    return [
+      'kobo — 作ったものを1つの端末から動かす',
+      '',
+      ...(tools.value.map(t => `\n${t.id}  — ${t.title}\n` + t.commands.map(c => `    ${padCmd(c.usage)} ${c.summary}`).join('\n'))),
+      '',
+      '静的デモのため、実行できるのは kurashi のコマンドだけです（同じ計算コードをブラウザで動かしています）。',
+    ].join('\n')
+  }
+  return `${tool}: このツールは外部のCLIを呼ぶため、静的デモでは動きません。kurashi のコマンドは動きます。`
+}
+
+/** 日本語2文字ぶんの幅で揃える（端末の見た目を合わせる） */
+function padCmd(s: string, n = 26) {
+  const w = [...s].reduce((a, ch) => a + (/[^\x00-\x7F]/.test(ch) ? 2 : 1), 0)
+  return w >= n ? s : s + ' '.repeat(n - w)
+}
 
 const lines = ref<Line[]>(
   demo
     ? [
         { kind: 'out', text: 'kobo — 作った道具を1つの端末から動かす\nhelp で一覧。tool 名だけ打つと、そのコマンドが出ます。' },
-        { kind: 'out', text: '静的デモのため、実行できるコマンドは一部だけです（実際にローカルで実行した結果を保存して返しています）。\n`help` と `kurashi summary` / `kurashi top 5` / `kurashi trend 12` / `kurashi list` を試せます。' },
+        { kind: 'out', text: '静的デモですが、kurashi のコマンドはブラウザで計算して動きます（サーバーなし）。`help`、`kurashi summary`、`kurashi top 5`、`kurashi trend 12`、`kurashi list 11`、`kurashi search Spotify` を試してください。' },
       ]
     : [
         { kind: 'out', text: 'kobo — 作った道具を1つの端末から動かす\nhelp で一覧。tool 名だけ打つと、そのコマンドが出ます。' },
@@ -77,19 +114,8 @@ async function submit(line = input.value) {
   input.value = ''
   if (demo) {
     try {
-      if (!demoExec.value) {
-        const base = useRuntimeConfig().app.baseURL || '/'
-        demoExec.value = await $fetch<Record<string, string>>(`${base}demo/exec.json`)
-      }
-      const out = demoExec.value[text]
-      lines.value.push(
-        out
-          ? { kind: 'out', text: out }
-          : {
-              kind: 'err',
-              text: 'このコマンドはデモでは動きません。`help`、`kurashi summary`、`kurashi top 5`、`kurashi trend 12`、`kurashi list` を試してください。全機能はローカル（bun run dev）で動きます。',
-            },
-      )
+      const out = await runDemo(text)
+      if (out) lines.value.push({ kind: 'out', text: out })
       history.value = [text, ...history.value.filter(h => h !== text)].slice(0, 20)
     } catch {
       lines.value.push({ kind: 'err', text: 'デモ用のデータを読み込めませんでした' })
